@@ -6,13 +6,15 @@ Planner web untuk umrah mandiri: checklist persiapan, barang bawaan, dan panduan
 
 **By AliZulfa** · Instagram [@ali_hudzaifi](https://www.instagram.com/ali_hudzaifi/) · [@zulfadinillah](https://www.instagram.com/zulfadinillah/)
 
-## Fitur (v1)
+## Fitur
 
 - **Wizard awal**: tanggal berangkat, lama perjalanan, rute (Jeddah / Madinah dulu), jumlah jamaah pria & wanita (+ tanda lansia), dan anak beserta usianya.
 - **Beranda**: hitung mundur keberangkatan, progres persiapan & barang, tugas berikutnya, tips khusus rombongan.
 - **Persiapan**: checklist per tahap (H-120 s.d. H-1) dengan tanggal target. Paspor, vaksin, dan visa dibuat untuk tiap anggota.
 - **Barang**: daftar bawaan dengan jumlah otomatis (kain ihram, mukena, popok bayi, dll).
 - **Manasik**: langkah ihram → tahallul, bacaan (Arab, latin, arti), penghitung tawaf & sa'i, larangan ihram.
+- **Budget (v2)**: rencana & realisasi per pos, input Rupiah atau Riyal, kurs bisa diubah, konversi cepat IDR ⇄ SAR, total per orang.
+- **Perjalanan (v2)**: itinerary harian otomatis sesuai rute & lama perjalanan (bisa diedit + catatan), info transport & jarak, daftar ziarah Makkah/Madinah (Google Maps, ramah anak/lansia, tambah ke itinerary), dan kontak darurat.
 - **Rekomendasi AliZulfa**: kontak pengurusan visa dan transport lokal (diatur di `REKOMENDASI` dalam `js/data.js`).
 - Data tersimpan di browser (`localStorage`), bisa **ekspor/impor JSON**.
 

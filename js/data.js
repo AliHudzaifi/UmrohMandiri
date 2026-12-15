@@ -494,3 +494,122 @@ const LARANGAN_IHRAM = [
   ['Pria', 'Menutup kepala dengan sesuatu yang menempel (peci, topi)'],
   ['Wanita', 'Memakai cadar/niqab dan sarung tangan'],
 ];
+
+/* =========================================================
+   v2 — BUDGET
+   ========================================================= */
+const KURS_DEFAULT = 4400; // Rp per 1 SAR — hanya perkiraan, pengguna bisa mengubah
+
+const BUDGET_CATS = [
+  { id: 'tiket', icon: '✈️', name: 'Tiket pesawat PP', hint: (c) => `${c.adults} dewasa${c.kids ? `, ${c.kids} anak` : ''}` },
+  { id: 'visa', icon: '🛂', name: 'Visa', hint: (c) => `${c.total} orang` },
+  { id: 'hotelMakkah', icon: '🕋', name: 'Hotel Makkah', hint: (c) => `±${c.kamar} kamar` },
+  { id: 'hotelMadinah', icon: '🕌', name: 'Hotel Madinah', hint: (c) => `±${c.kamar} kamar` },
+  { id: 'transport', icon: '🚐', name: 'Transport di Saudi', hint: 'Kereta Haramain, taksi, sewa mobil' },
+  { id: 'makan', icon: '🍽️', name: 'Makan & minum', hint: (c) => `${c.total} orang × ${c.days} hari` },
+  { id: 'dokumen', icon: '📄', name: 'Paspor, vaksin & asuransi' },
+  { id: 'internet', icon: '📶', name: 'Internet / eSIM' },
+  { id: 'ziarah', icon: '🗺️', name: 'Ziarah & city tour' },
+  { id: 'oleh', icon: '🎁', name: 'Oleh-oleh' },
+  { id: 'darurat', icon: '🆘', name: 'Dana darurat', hint: 'Disarankan ±10% dari total' },
+  { id: 'lain', icon: '➕', name: 'Lain-lain' },
+];
+
+/* =========================================================
+   v2 — TRANSPORT
+   ========================================================= */
+const JARAK = [
+  ['Bandara Jeddah → Makkah', '±100 km', '±1–1,5 jam (mobil)'],
+  ['Makkah ⇄ Madinah', '±450 km', '±2–2,5 jam kereta · ±5 jam mobil'],
+  ['Bandara Madinah → Masjid Nabawi', '±20 km', '±30 menit'],
+  ['Masjid Nabawi → Bir Ali (miqat)', '±12 km', '±20 menit'],
+];
+
+const TRANSPORT = [
+  {
+    id: 'sewa', icon: '🚐', title: 'Sewa mobil + sopir',
+    desc: 'Paling praktis untuk keluarga dengan anak atau lansia: antar-jemput bandara, Makkah ⇄ Madinah (bisa mampir miqat Bir Ali), dan ziarah. Koper aman di bagasi, jadwal fleksibel.',
+    tips: ['Sepakati harga, rute, dan titik jemput sebelum berangkat.', 'Pastikan muat untuk seluruh rombongan + koper.'],
+    rekom: 'transport',
+  },
+  {
+    id: 'haramain', icon: '🚄', title: 'Kereta Haramain',
+    desc: 'Kereta cepat Makkah ⇄ Jeddah (kota & bandara) ⇄ Madinah. Makkah–Madinah sekitar 2–2,5 jam. Pesan tiket online di kanal resmi; saat musim ramai tiket cepat habis.',
+    tips: ['Stasiun tidak berada di depan masjid — siapkan taksi dari/ke stasiun.', 'Cek batas ukuran & jumlah bagasi saat memesan.', 'Dari Madinah ke Makkah: kenakan ihram sebelum naik, niat sebelum kereta melewati miqat.'],
+  },
+  {
+    id: 'taksi', icon: '🚕', title: 'Taksi & aplikasi online',
+    desc: 'Uber dan Careem tersedia di Makkah, Madinah, dan Jeddah. Tarif terlihat di aplikasi sebelum memesan.',
+    tips: ['Simpan alamat hotel dalam huruf Arab untuk ditunjukkan ke sopir.', 'Rombongan besar/anak-anak: pilih kendaraan yang lebih besar.', 'Area sekitar Masjidil Haram sering ditutup untuk kendaraan — titik jemput bisa agak jauh.'],
+  },
+  {
+    id: 'bus', icon: '🚌', title: 'Bus',
+    desc: 'Bus kota di Makkah & Madinah murah untuk rute tetap; bus antarkota tersedia untuk Jeddah–Makkah–Madinah.',
+    tips: ['Kurang praktis jika membawa banyak koper atau anak kecil.'],
+  },
+  {
+    id: 'jalan', icon: '🚶', title: 'Jalan kaki, kursi roda & skuter',
+    desc: 'Hotel dekat masjid adalah "transport" paling hemat waktu. Di Masjidil Haram tersedia sewa kursi roda dan skuter listrik untuk lansia.',
+    tips: ['Pakai sandal/sepatu yang nyaman — jarak jalan kaki harian bisa jauh.'],
+  },
+];
+
+/* =========================================================
+   v2 — ZIARAH
+   anak/lansia: true = cukup ramah, false = berat
+   ========================================================= */
+const ZIARAH = [
+  // Makkah
+  { id: 'arafah', kota: 'Makkah', cat: 'Sejarah', name: 'Padang Arafah & Jabal Rahmah', durasi: '1–2 jam', anak: true, lansia: true,
+    desc: 'Tempat wukuf saat haji. Biasanya dikunjungi dalam satu rute city tour bersama Muzdalifah & Mina.', q: 'Jabal Rahmah Arafat' },
+  { id: 'mina', kota: 'Makkah', cat: 'Sejarah', name: 'Mina & Muzdalifah', durasi: 'Dilewati saat city tour', anak: true, lansia: true,
+    desc: 'Area perkemahan jamaah haji dan Jamarat (tempat melempar jumrah).', q: 'Mina Makkah' },
+  { id: 'jabalNur', kota: 'Makkah', cat: 'Sejarah', name: 'Jabal Nur (Gua Hira)', durasi: '2–3 jam', anak: false, lansia: false,
+    desc: 'Tempat turunnya wahyu pertama. Mendaki ratusan anak tangga ±1–2 jam; berangkat pagi sekali atau sore. Di kaki gunung ada kawasan budaya/museum wahyu.', q: 'Jabal al-Nour Makkah' },
+  { id: 'jabalTsur', kota: 'Makkah', cat: 'Sejarah', name: 'Jabal Tsur', durasi: '±1 jam (dari bawah)', anak: true, lansia: true,
+    desc: 'Gua tempat Nabi ﷺ dan Abu Bakar bersembunyi saat hijrah. Pendakiannya berat — umumnya cukup dilihat dari bawah.', q: 'Jabal Thawr Makkah' },
+  { id: 'tanim', kota: 'Makkah', cat: 'Masjid', name: "Masjid Aisyah (Tan'im)", durasi: '±1 jam', anak: true, lansia: true,
+    desc: 'Miqat terdekat dari Masjidil Haram bagi yang sudah di Makkah dan ingin umrah lagi.', q: 'Masjid Aisha Tan\'eem Makkah' },
+  { id: 'jiranah', kota: 'Makkah', cat: 'Masjid', name: "Masjid Ji'ranah", durasi: '±1 jam', anak: true, lansia: true,
+    desc: 'Salah satu miqat bagi yang berada di Makkah dan ingin umrah lagi.', q: 'Masjid Al Jiranah Makkah' },
+  // Madinah
+  { id: 'quba', kota: 'Madinah', cat: 'Masjid', name: 'Masjid Quba', durasi: '±1 jam', anak: true, lansia: true,
+    desc: 'Masjid pertama yang dibangun Rasulullah ﷺ. Shalat 2 rakaat di sini berpahala seperti umrah (HR. Ibnu Majah). Sunnah berwudhu dari hotel.', q: 'Masjid Quba Madinah' },
+  { id: 'raudhah', kota: 'Madinah', cat: 'Masjid', name: 'Raudhah (Masjid Nabawi)', durasi: 'Sesuai jadwal permit', anak: true, lansia: true,
+    desc: 'Area antara mimbar dan makam Nabi ﷺ. Wajib izin (permit) lewat aplikasi Nusuk; jadwal pria & wanita dipisah.', q: 'Al Masjid an Nabawi Madinah' },
+  { id: 'uhud', kota: 'Madinah', cat: 'Sejarah', name: 'Jabal Uhud & Makam Syuhada', durasi: '1–1,5 jam', anak: true, lansia: true,
+    desc: 'Lokasi Perang Uhud; makam Hamzah bin Abdul Muthalib dan para syuhada. Ada bukit pemanah (Jabal Rumat) yang bisa didaki ringan.', q: 'Uhud Martyrs Cemetery Madinah' },
+  { id: 'qiblatain', kota: 'Madinah', cat: 'Masjid', name: 'Masjid Qiblatain', durasi: '±45 menit', anak: true, lansia: true,
+    desc: "Tempat turunnya perintah perpindahan kiblat dari Baitul Maqdis ke Ka'bah.", q: 'Masjid al-Qiblatayn Madinah' },
+  { id: 'baqi', kota: 'Madinah', cat: 'Sejarah', name: 'Pemakaman Baqi', durasi: '±30 menit', anak: true, lansia: true,
+    desc: 'Makam banyak sahabat & keluarga Nabi ﷺ, di samping Masjid Nabawi. Umumnya hanya jamaah pria yang boleh masuk, pada jam tertentu.', q: 'Al-Baqi Cemetery Madinah' },
+  { id: 'khandaq', kota: 'Madinah', cat: 'Sejarah', name: "Masjid Khandaq (Sab'ah)", durasi: '±45 menit', anak: true, lansia: true,
+    desc: 'Kawasan bekas Perang Khandaq dengan beberapa masjid kecil bersejarah.', q: 'Seven Mosques Madinah' },
+  { id: 'kurma', kota: 'Madinah', cat: 'Belanja', name: 'Pasar & kebun kurma', durasi: '1–2 jam', anak: true, lansia: true,
+    desc: 'Pasar kurma dekat Masjid Nabawi dan kebun kurma di pinggiran kota — tempat oleh-oleh kurma Ajwa.', q: 'Dates Market Madinah' },
+  { id: 'magnet', kota: 'Madinah', cat: 'Wisata', name: 'Jabal Magnet (Wadi Al-Jinn)', durasi: '2–3 jam (PP)', anak: true, lansia: true,
+    desc: '±40 km dari kota. Jalan yang terasa "menarik" mobil — populer di kalangan jamaah Indonesia. Biasanya bersama sopir/tur.', q: 'Magnetic Hill Madinah' },
+];
+
+/* =========================================================
+   v2 — KONTAK DARURAT
+   ========================================================= */
+const DARURAT_TEL = [
+  { tel: '911', label: 'Darurat terpadu', desc: 'Polisi, ambulans, pemadam' },
+  { tel: '997', label: 'Ambulans', desc: 'Red Crescent' },
+  { tel: '999', label: 'Polisi', desc: '' },
+  { tel: '937', label: 'Layanan kesehatan', desc: 'Call center Kemenkes Saudi' },
+];
+
+const DARURAT_INFO = [
+  { icon: '🏢', title: 'KJRI Jeddah', desc: 'Perwakilan RI untuk wilayah Jeddah, Makkah & Madinah. Hubungi jika paspor hilang, tertimpa masalah hukum, atau keadaan darurat.', url: 'https://kemlu.go.id/jeddah', link: 'kemlu.go.id/jeddah' },
+  { icon: '🏛️', title: 'KBRI Riyadh', desc: 'Kedutaan Besar RI di Arab Saudi.', url: 'https://kemlu.go.id/riyadh', link: 'kemlu.go.id/riyadh' },
+  { icon: '📱', title: 'Aplikasi Safe Travel (Kemlu RI)', desc: 'Lapor diri sebelum berangkat dan akses info perwakilan RI terdekat.' },
+];
+
+const DARURAT_TIPS = [
+  'Simpan foto paspor, visa & tiket di HP dan cloud — sangat membantu jika paspor hilang.',
+  'Catat alamat & nomor telepon hotel (dalam huruf Arab) di HP setiap anggota.',
+  'Jika anak terpisah: tetap tenang, hubungi petugas (askar) terdekat, tunjukkan foto anak.',
+  'Bawa obat pribadi di tas kecil, bukan di koper.',
+];

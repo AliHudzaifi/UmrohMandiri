@@ -27,6 +27,8 @@
       checks: {},
       packed: {},
       counters: { tawaf: 0, sai: 0 },
+      budget: { kurs: KURS_DEFAULT, items: {} },
+      itin: {},
     };
   }
   function load() {
@@ -42,6 +44,10 @@
   let state = load() || defaultState();
   let tab = 'dashboard';
   let filter = 'semua';
+  let sub = 'itinerary';
+  let zKota = 'Makkah';
+  if (!state.budget || !state.budget.items) state.budget = { kurs: KURS_DEFAULT, items: {} };
+  if (!state.itin) state.itin = {};
 
   /* ---------------- Ringkasan rombongan ---------------- */
   function kidsOf(s) { return s.bawaAnak ? s.kids : []; }
@@ -145,6 +151,8 @@
     if (tab === 'dashboard') v.innerHTML = viewDashboard();
     else if (tab === 'persiapan') v.innerHTML = viewPersiapan();
     else if (tab === 'packing') v.innerHTML = viewPacking();
+    else if (tab === 'budget') v.innerHTML = viewBudget();
+    else if (tab === 'perjalanan') v.innerHTML = viewPerjalanan();
     else v.innerHTML = viewManasik();
   }
 
@@ -195,6 +203,30 @@
           <div class="cap">Barang · ${iDone}/${items.length} siap</div>
           <div class="bar gold"><i style="width:${pct(iDone, items.length)}%"></i></div>
         </div>
+      </div>
+
+      ${(() => {
+        const tn = todayNo();
+        if (!tn) return '';
+        const d = itinerary()[tn - 1];
+        return `<h2 class="section-title">📅 Rencana hari ini</h2>${dayCard(d, true)}`;
+      })()}
+
+      ${(() => {
+        const bt = budgetTotals();
+        return `<div class="card stat budget-stat" style="margin-top:12px">
+          <div><div class="cap">💰 Budget</div>
+            <div class="num sm">${bt.plan ? idr(bt.actual) + ' <small class="muted">/ ' + idr(bt.plan) + '</small>' : 'Belum diisi'}</div>
+            ${bt.plan ? `<div class="bar gold"><i style="width:${Math.min(100, pct(bt.actual, bt.plan))}%"></i></div>` : ''}</div>
+          <button class="btn ghost sm" data-goto="budget">${bt.plan ? 'Lihat' : 'Isi budget'} →</button>
+        </div>`;
+      })()}
+
+      <div class="quick">
+        <button data-gosub="itinerary">🗓️<span>Itinerary</span></button>
+        <button data-gosub="transport">🚐<span>Transport</span></button>
+        <button data-gosub="ziarah">📍<span>Ziarah</span></button>
+        <button data-gosub="darurat">🆘<span>Darurat</span></button>
       </div>
 
       <h2 class="section-title">Rombongan (${c.total} orang)</h2>
@@ -390,11 +422,277 @@
       </div>`;
   }
 
+  /* =========================================================
+     v2 — BUDGET
+     ========================================================= */
+  const fmtNum = (n) => Math.round(n).toLocaleString('id-ID');
+  const idr = (n) => 'Rp' + fmtNum(n);
+  const sar = (n) => 'SAR ' + fmtNum(n);
+  function kurs() { return Number(state.budget.kurs) || KURS_DEFAULT; }
+  function bItem(id) { return state.budget.items[id] || { plan: '', actual: '', cur: 'IDR' }; }
+  function toIdr(v, cur) { v = Number(v) || 0; return cur === 'SAR' ? v * kurs() : v; }
+  function budgetTotals() {
+    let plan = 0, actual = 0;
+    BUDGET_CATS.forEach((c) => { const it = bItem(c.id); plan += toIdr(it.plan, it.cur); actual += toIdr(it.actual, it.cur); });
+    return { plan, actual };
+  }
+
+  function budgetSummaryHtml() {
+    const t = budgetTotals();
+    const c = getCtx(state);
+    const sisa = t.plan - t.actual;
+    const p = pct(t.actual, t.plan);
+    return `
+      <div class="grid-2">
+        <div class="card stat"><div class="cap">Total rencana</div><div class="num sm">${idr(t.plan)}</div>
+          <div class="cap">≈ ${sar(t.plan / kurs())} · ${idr(t.plan / Math.max(1, c.total))}/orang</div></div>
+        <div class="card stat"><div class="cap">Terpakai</div><div class="num sm">${idr(t.actual)}</div>
+          <div class="bar gold"><i style="width:${Math.min(100, p)}%"></i></div>
+          <div class="cap" style="margin-top:6px">${t.plan ? (sisa >= 0 ? `Sisa ${idr(sisa)}` : `<b style="color:var(--danger)">Lebih ${idr(-sisa)}</b>`) : 'Isi rencana dulu'}</div></div>
+      </div>`;
+  }
+
+  function bConvText(it) {
+    const v = Number(it.plan) || 0;
+    if (!v) return '';
+    return it.cur === 'SAR' ? `≈ ${idr(v * kurs())}` : `≈ ${sar(v / kurs())}`;
+  }
+
+  function viewBudget() {
+    const c = getCtx(state);
+    return `
+      <div class="card">
+        <h1 style="font-size:20px">Budget perjalanan</h1>
+        <p class="small muted" style="margin:4px 0 12px">Isi rencana dan realisasi tiap pos. Bisa dalam Rupiah atau Riyal — total otomatis dihitung dalam Rupiah.</p>
+        <label class="kurs">💱 Kurs 1 SAR = Rp <input class="input mini" type="number" min="1" inputmode="numeric" data-kurs value="${esc(state.budget.kurs)}"></label>
+        <p class="small muted" style="margin:6px 0 0">Kurs hanya perkiraan — cek kurs terbaru sebelum menukar uang.</p>
+      </div>
+      <div id="budgetSummary" style="margin-top:12px">${budgetSummaryHtml()}</div>
+
+      <h2 class="section-title">Konversi cepat</h2>
+      <div class="card conv">
+        <label><span>Rupiah</span><input class="input" type="number" inputmode="numeric" data-conv="idr" placeholder="0"></label>
+        <span class="swap">⇄</span>
+        <label><span>Riyal (SAR)</span><input class="input" type="number" inputmode="decimal" data-conv="sar" placeholder="0"></label>
+      </div>
+
+      <h2 class="section-title">Rincian biaya</h2>
+      <div class="card list">
+        ${BUDGET_CATS.map((b) => {
+          const it = bItem(b.id);
+          const hint = val(b.hint, c);
+          return `<div class="brow">
+            <div class="bhead"><span class="bic">${b.icon}</span><div><b>${esc(b.name)}</b>${hint ? `<small>${esc(hint)}</small>` : ''}</div>
+              <small class="bconv" data-bconv="${b.id}">${bConvText(it)}</small></div>
+            <div class="bfields">
+              <label><span>Mata uang</span><select class="input" data-bcur="${b.id}">
+                <option value="IDR" ${it.cur !== 'SAR' ? 'selected' : ''}>Rp</option>
+                <option value="SAR" ${it.cur === 'SAR' ? 'selected' : ''}>SAR</option></select></label>
+              <label><span>Rencana</span><input class="input" type="number" min="0" inputmode="numeric" data-bplan="${b.id}" value="${esc(it.plan)}" placeholder="0"></label>
+              <label><span>Terpakai</span><input class="input" type="number" min="0" inputmode="numeric" data-bactual="${b.id}" value="${esc(it.actual)}" placeholder="0"></label>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+  }
+
+  function setBudget(id, key, value) {
+    const it = { ...bItem(id) };
+    it[key] = value;
+    state.budget.items[id] = it;
+    save();
+  }
+  function refreshBudget() {
+    const s = $('#budgetSummary');
+    if (s) s.innerHTML = budgetSummaryHtml();
+    document.querySelectorAll('[data-bconv]').forEach((el) => { el.textContent = bConvText(bItem(el.dataset.bconv)); });
+  }
+
+  /* =========================================================
+     v2 — PERJALANAN (itinerary, transport, ziarah, darurat)
+     ========================================================= */
+  function tripPlan(no, N, rute) {
+    const A = rute === 'madinah' ? 'Madinah' : 'Makkah';
+    const B = A === 'Makkah' ? 'Madinah' : 'Makkah';
+    const first = Math.max(1, Math.ceil((N - 1) / 2));
+    const transfer = first + 1;
+    const T = {
+      arrMakkah: "Tiba di Bandara Jeddah → ke Makkah (±1–1,5 jam). Check-in, istirahat secukupnya, lalu laksanakan umrah: tawaf, sa'i, tahallul.",
+      arrMadinah: 'Tiba di Madinah. Check-in hotel, istirahat, lalu shalat di Masjid Nabawi.',
+      Makkah: 'Ibadah di Masjidil Haram (shalat berjamaah, tawaf sunnah). Opsional: city tour Makkah.',
+      Madinah: 'Ibadah di Masjid Nabawi, Raudhah sesuai jadwal di Nusuk. Opsional: ziarah Madinah.',
+      toMadinah: "Check-out & pindah ke Madinah (kereta ±2–2,5 jam / mobil ±5 jam). Dianjurkan tawaf wada' sebelum meninggalkan Makkah.",
+      toMakkah: 'Check-out & berangkat ke Makkah. Kenakan ihram & niat di miqat Bir Ali, lalu laksanakan umrah setibanya di Makkah.',
+      pulangMadinah: 'Check-out, menuju bandara sesuai tiket. Perjalanan pulang ke tanah air.',
+      pulangMakkah: "Dianjurkan tawaf wada', check-out, menuju Bandara Jeddah. Perjalanan pulang ke tanah air.",
+    };
+    if (no === 1) return { kota: A, text: A === 'Makkah' ? T.arrMakkah : T.arrMadinah };
+    if (no === N && N > 1) return { kota: B, text: B === 'Madinah' ? T.pulangMadinah : T.pulangMakkah };
+    if (no === transfer) return { kota: B, text: B === 'Madinah' ? T.toMadinah : T.toMakkah };
+    if (no < transfer) return { kota: A, text: T[A] };
+    return { kota: B, text: T[B] };
+  }
+
+  function itinerary() {
+    const c = getCtx(state);
+    const N = Math.min(60, c.days);
+    const dep = depDate();
+    return Array.from({ length: N }, (_, i) => {
+      const no = i + 1;
+      const def = tripPlan(no, N, c.rute);
+      const saved = state.itin[no] || {};
+      return {
+        no, def,
+        kota: saved.kota || def.kota,
+        note: saved.note || '',
+        ziarah: saved.ziarah || [],
+        date: dep ? new Date(dep.getTime() + i * DAY) : null,
+      };
+    });
+  }
+  function todayNo() {
+    const dep = depDate();
+    if (!dep) return 0;
+    const no = Math.round((today() - dep) / DAY) + 1;
+    return no >= 1 && no <= getCtx(state).days ? no : 0;
+  }
+  function itinSet(no, key, value) {
+    const cur = state.itin[no] || {};
+    state.itin[no] = { ...cur, [key]: value };
+    save();
+  }
+  const zById = (id) => ZIARAH.find((z) => z.id === id);
+  const mapsUrl = (q) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+  const fmtDay = (d) => d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
+
+  function dayCard(d, highlight) {
+    return `
+      <div class="card day ${highlight ? 'today' : ''}">
+        <div class="day-head">
+          <div><b>Hari ${d.no}</b>${d.date ? `<small> · ${esc(fmtDay(d.date))}</small>` : ''}${highlight ? ' <span class="tag">Hari ini</span>' : ''}</div>
+          <select class="input mini kota-${d.kota}" data-kota="${d.no}" aria-label="Kota">
+            ${['Makkah', 'Madinah', 'Jeddah'].map((k) => `<option ${d.kota === k ? 'selected' : ''}>${k}</option>`).join('')}
+          </select>
+        </div>
+        <p class="day-def">${esc(d.def.text)}</p>
+        ${d.ziarah.length ? `<div class="chips" style="margin:8px 0">${d.ziarah.map((id) => {
+          const z = zById(id);
+          return z ? `<span class="chip zchip">📍 ${esc(z.name)} <button type="button" data-rmz="${d.no}|${id}" aria-label="Hapus">✕</button></span>` : '';
+        }).join('')}</div>` : ''}
+        <textarea class="input note" rows="2" data-note="${d.no}" placeholder="Catatan hari ini (jam kereta, janji sopir, dll)">${esc(d.note)}</textarea>
+      </div>`;
+  }
+
+  function viewItinerary() {
+    const days = itinerary();
+    const tn = todayNo();
+    return `
+      <p class="small muted" style="margin:0 4px 12px">Disusun otomatis dari lama perjalanan & rute. Ubah kota, tambahkan catatan, atau tambahkan tempat dari tab <b>Ziarah</b>.
+      ${depDate() ? '' : '<br>Isi tanggal berangkat agar tanggal tiap hari muncul.'}</p>
+      ${days.map((d) => dayCard(d, d.no === tn)).join('')}`;
+  }
+
+  function viewTransport() {
+    return `
+      <h2 class="section-title" style="margin-top:4px">Jarak & waktu tempuh</h2>
+      <div class="card list">
+        ${JARAK.map(([r, km, t]) => `<div class="row"><div class="body"><div class="ttl">${esc(r)}</div><div class="desc">${esc(t)}</div></div><span class="qty">${esc(km)}</span></div>`).join('')}
+      </div>
+      <h2 class="section-title">Pilihan transport</h2>
+      ${TRANSPORT.map((t) => `
+        <div class="card">
+          <div class="tip" style="padding:0"><div class="ic">${t.icon}</div><div style="flex:1">
+            <b>${esc(t.title)}</b><p>${esc(t.desc)}</p>
+            ${t.tips && t.tips.length ? `<ul class="mini-list">${t.tips.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+            ${t.rekom ? rekomLinks(t.rekom, true) : ''}
+          </div></div>
+        </div>`).join('')}`;
+  }
+
+  function viewZiarah() {
+    const days = itinerary();
+    const list = ZIARAH.filter((z) => z.kota === zKota);
+    const c = getCtx(state);
+    return `
+      <div class="chips" style="margin:0 0 12px">
+        ${['Makkah', 'Madinah'].map((k) => `<button class="chip ${zKota === k ? 'on' : ''}" data-zkota="${k}">${k === 'Makkah' ? '🕋' : '🕌'} ${k}</button>`).join('')}
+      </div>
+      ${list.map((z) => {
+        const sameCity = days.filter((d) => d.kota === z.kota);
+        const opts = (sameCity.length ? sameCity : days);
+        const warn = (!z.anak && c.kids) || (!z.lansia && c.lansia);
+        return `
+        <div class="card place">
+          <div class="place-head"><b>${esc(z.name)}</b><span class="tag">${esc(z.cat)}</span></div>
+          <div class="meta small muted">⏱️ ${esc(z.durasi)}
+            ${z.anak ? ' · 🧒 Ramah anak' : ' · <span style="color:var(--danger)">⚠️ Berat untuk anak</span>'}
+            ${z.lansia ? ' · 🧓 Ramah lansia' : ' · <span style="color:var(--danger)">⚠️ Berat untuk lansia</span>'}</div>
+          <p>${esc(z.desc)}</p>
+          ${warn ? '<div class="note" style="margin:0 0 10px">Rombongan Anda membawa anak/lansia — pertimbangkan cukup melihat dari bawah atau membagi rombongan.</div>' : ''}
+          <div class="place-actions">
+            <a class="btn ghost sm" href="${mapsUrl(z.q)}" target="_blank" rel="noopener">🗺️ Google Maps</a>
+            <select class="input mini" data-addz="${z.id}" aria-label="Tambah ke itinerary">
+              <option value="">＋ Tambah ke itinerary…</option>
+              ${opts.map((d) => `<option value="${d.no}">Hari ${d.no}${d.date ? ' · ' + fmtDay(d.date) : ''} (${d.kota})</option>`).join('')}
+            </select>
+          </div>
+        </div>`;
+      }).join('')}`;
+  }
+
+  function viewDarurat() {
+    return `
+      <div class="tel-grid">
+        ${DARURAT_TEL.map((d) => `<a class="tel" href="tel:${d.tel}"><b>${d.tel}</b><span>${esc(d.label)}</span>${d.desc ? `<small>${esc(d.desc)}</small>` : ''}</a>`).join('')}
+      </div>
+      <p class="small muted" style="margin:8px 4px 0">Nomor darurat Arab Saudi — dapat dihubungi dari nomor lokal maupun roaming.</p>
+      <h2 class="section-title">Perwakilan Indonesia</h2>
+      <div class="card">
+        ${DARURAT_INFO.map((d) => `<div class="tip"><div class="ic">${d.icon}</div><div style="flex:1"><b>${esc(d.title)}</b><p>${esc(d.desc)}</p>
+          ${d.url ? `<div class="rekom"><a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.link)} ↗</a></div>` : ''}</div></div>`).join('')}
+      </div>
+      <h2 class="section-title">Tips</h2>
+      <div class="card"><ul class="mini-list" style="margin:0">${DARURAT_TIPS.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
+  }
+
+  function viewPerjalanan() {
+    const tabs = [['itinerary', '🗓️ Itinerary'], ['transport', '🚐 Transport'], ['ziarah', '📍 Ziarah'], ['darurat', '🆘 Darurat']];
+    const body = sub === 'transport' ? viewTransport() : sub === 'ziarah' ? viewZiarah() : sub === 'darurat' ? viewDarurat() : viewItinerary();
+    return `
+      <div class="subtabs">${tabs.map(([k, l]) => `<button class="chip ${sub === k ? 'on' : ''}" data-sub="${k}">${l}</button>`).join('')}</div>
+      ${body}`;
+  }
+
   /* ---------------- Interaksi halaman ---------------- */
   document.addEventListener('change', (e) => {
     const t = e.target;
     if (t.dataset.task) { state.checks[t.dataset.task] = t.checked; if (!t.checked) delete state.checks[t.dataset.task]; save(); render(); }
     if (t.dataset.pack) { state.packed[t.dataset.pack] = t.checked; if (!t.checked) delete state.packed[t.dataset.pack]; save(); render(); }
+    if (t.closest('#wizard')) return;
+    if (t.dataset.bcur) { setBudget(t.dataset.bcur, 'cur', t.value); refreshBudget(); }
+    if (t.dataset.kota) { itinSet(Number(t.dataset.kota), 'kota', t.value); render(); }
+    if (t.dataset.addz) {
+      const no = Number(t.value);
+      if (!no) return;
+      const cur = (state.itin[no] && state.itin[no].ziarah) || [];
+      if (!cur.includes(t.dataset.addz)) itinSet(no, 'ziarah', [...cur, t.dataset.addz]);
+      t.value = '';
+      toast(`Ditambahkan ke Hari ${no} ✅`);
+    }
+  });
+
+  document.addEventListener('input', (e) => {
+    const t = e.target;
+    if (t.closest('#wizard')) return;
+    if (t.dataset.kurs !== undefined) { state.budget.kurs = t.value; save(); refreshBudget(); }
+    if (t.dataset.bplan) { setBudget(t.dataset.bplan, 'plan', t.value); refreshBudget(); }
+    if (t.dataset.bactual) { setBudget(t.dataset.bactual, 'actual', t.value); refreshBudget(); }
+    if (t.dataset.note) { itinSet(Number(t.dataset.note), 'note', t.value); }
+    if (t.dataset.conv) {
+      const v = Number(t.value) || 0;
+      const other = $(`[data-conv="${t.dataset.conv === 'idr' ? 'sar' : 'idr'}"]`);
+      if (other) other.value = !t.value ? '' : t.dataset.conv === 'idr' ? (v / kurs()).toFixed(2) : Math.round(v * kurs());
+    }
   });
 
   document.addEventListener('click', (e) => {
@@ -404,6 +702,15 @@
     if (t.closest('#tabs') && t.dataset.tab) { tab = t.dataset.tab; render(); window.scrollTo(0, 0); return; }
     if (t.dataset.goto) { tab = t.dataset.goto; render(); window.scrollTo(0, 0); return; }
     if (t.dataset.filter) { filter = t.dataset.filter; render(); return; }
+    if (t.dataset.sub) { sub = t.dataset.sub; render(); return; }
+    if (t.dataset.zkota) { zKota = t.dataset.zkota; render(); return; }
+    if (t.dataset.gosub) { tab = 'perjalanan'; sub = t.dataset.gosub; render(); window.scrollTo(0, 0); return; }
+    if (t.dataset.rmz) {
+      const [no, id] = t.dataset.rmz.split('|');
+      const cur = (state.itin[no] && state.itin[no].ziarah) || [];
+      itinSet(Number(no), 'ziarah', cur.filter((x) => x !== id));
+      render(); return;
+    }
 
     if (t.dataset.count) {
       const k = t.dataset.count, d = Number(t.dataset.delta);
