@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Planner Umrah Mandiri</title>
+  <meta name="description" content="Planner umrah mandiri: checklist persiapan, barang bawaan, dan panduan manasik yang disesuaikan dengan rombongan Anda.">
+  <meta name="theme-color" content="#0f5c4d">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">🕋</span>
+      <div>
+        <strong>Planner Umrah</strong>
+        <small id="tripName">Mandiri</small>
+      </div>
+    </div>
+    <div class="menu">
+      <button class="icon-btn" id="menuBtn" aria-label="Menu" aria-haspopup="true">⋯</button>
+      <div class="dropdown" id="dropdown" hidden>
+        <button data-action="edit">✏️ Ubah data rombongan</button>
+        <button data-action="export">⬇️ Ekspor data (JSON)</button>
+        <button data-action="import">⬆️ Impor data</button>
+        <button data-action="reset" class="danger">🗑️ Hapus semua data</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="Navigasi">
+    <button data-tab="dashboard" class="active"><span aria-hidden="true">🏠</span>Beranda</button>
+    <button data-tab="persiapan"><span aria-hidden="true">📋</span>Persiapan</button>
+    <button data-tab="packing"><span aria-hidden="true">🧳</span>Barang</button>
+    <button data-tab="manasik"><span aria-hidden="true">🤲</span>Manasik</button>
+  </nav>
+
+  <main id="view"></main>
+
+  <footer class="site-footer">
+    <div class="credit">
+      <span class="by">By <strong>AliZulfa</strong></span>
+      <span class="ig">
+        <a href="https://www.instagram.com/ali_hudzaifi/" target="_blank" rel="noopener">📷 @ali_hudzaifi</a>
+        <a href="https://www.instagram.com/zulfadinillah/" target="_blank" rel="noopener">📷 @zulfadinillah</a>
+      </span>
+    </div>
+    <p>Data tersimpan hanya di browser Anda. Informasi regulasi & bacaan bersifat panduan —
+    selalu cek sumber resmi dan konsultasikan dengan ustadz.</p>
+  </footer>
+
+  <div class="wizard" id="wizard" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
