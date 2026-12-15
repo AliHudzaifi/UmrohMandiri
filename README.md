@@ -2,6 +2,8 @@
 
 Planner web untuk umrah mandiri: checklist persiapan, barang bawaan, dan panduan manasik yang **disesuaikan otomatis dengan rombongan** (jumlah orang, anak & usianya, lansia, rute).
 
+🌐 **Buka web:** https://alihudzaifi.github.io/UmrohMandiri/
+
 **By AliZulfa** · Instagram [@ali_hudzaifi](https://www.instagram.com/ali_hudzaifi/) · [@zulfadinillah](https://www.instagram.com/zulfadinillah/)
 
 ## Fitur (v1)
