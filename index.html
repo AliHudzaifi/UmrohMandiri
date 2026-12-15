@@ -6,6 +6,13 @@
   <title>Planner Umrah Mandiri</title>
   <meta name="description" content="Planner umrah mandiri: checklist persiapan, barang bawaan, dan panduan manasik yang disesuaikan dengan rombongan Anda.">
   <meta name="theme-color" content="#0f5c4d">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Planner Umrah">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -23,6 +30,7 @@
     <div class="menu">
       <button class="icon-btn" id="menuBtn" aria-label="Menu" aria-haspopup="true">⋯</button>
       <div class="dropdown" id="dropdown" hidden>
+        <button data-action="install">📲 Pasang di HP</button>
         <button data-action="edit">✏️ Ubah data rombongan</button>
         <button data-action="export">⬇️ Ekspor data (JSON)</button>
         <button data-action="import">⬆️ Impor data</button>
@@ -41,7 +49,23 @@
     <button data-tab="manasik"><span aria-hidden="true">🤲</span>Manasik</button>
   </nav>
 
+  <div class="offline-bar" id="offlineBar" hidden>📴 Mode offline — semua fitur & data tetap bisa dipakai</div>
+  <div class="update-bar" id="updateBar" hidden>✨ Versi baru tersedia <button type="button" id="updateBtn">Muat ulang</button></div>
+
   <main id="view"></main>
+
+  <div class="sheet-backdrop" id="installSheet" hidden>
+    <div class="sheet" role="dialog" aria-labelledby="installTitle">
+      <h2 id="installTitle">📲 Pasang di HP</h2>
+      <p class="muted small">Setelah dipasang, planner muncul seperti aplikasi di layar HP dan <b>tetap bisa dibuka tanpa internet</b> — cocok saat sinyal lemah di Makkah & Madinah.</p>
+      <div class="install-how">
+        <div><b>Android (Chrome)</b><ol><li>Ketuk menu <b>⋮</b> di pojok kanan atas</li><li>Pilih <b>Instal aplikasi</b> / <b>Tambahkan ke layar utama</b></li></ol></div>
+        <div><b>iPhone (Safari)</b><ol><li>Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas)</li><li>Pilih <b>Tambahkan ke Layar Utama</b></li></ol></div>
+      </div>
+      <p class="muted small">Tips: buka semua tab sekali sebelum berangkat, dan ekspor data (menu ⋯) sebagai cadangan.</p>
+      <button type="button" class="btn big" id="installClose">Mengerti</button>
+    </div>
+  </div>
 
   <footer class="site-footer">
     <div class="credit">

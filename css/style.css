@@ -405,6 +405,39 @@ select.kota-Madinah { background: var(--gold-soft); color: #7a5a14; font-weight:
   .conv .swap { display: none; }
 }
 
+/* =========================================================
+   v3 — PWA
+   ========================================================= */
+.offline-bar, .update-bar {
+  max-width: 860px; margin: 10px auto 0; padding: 10px 14px; border-radius: 12px;
+  font-size: 13.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.offline-bar { background: var(--gold-soft); color: #6d5013; margin-left: 16px; margin-right: 16px; }
+.update-bar { background: var(--primary); color: #fff; margin-left: 16px; margin-right: 16px; }
+.update-bar button { border: 0; border-radius: 10px; padding: 6px 12px; font-weight: 700; background: #fff; color: var(--primary); }
+@media (min-width: 892px) { .offline-bar, .update-bar { margin-left: auto; margin-right: auto; } }
+
+.install-card { display: flex; gap: 14px; align-items: flex-start; margin-top: 12px; background: linear-gradient(135deg, #fff 0%, var(--gold-soft) 100%); }
+.install-card .ic { font-size: 30px; }
+.install-card b { font-size: 15px; }
+.install-card p { margin: 4px 0 10px; font-size: 13.5px; color: var(--muted); }
+.row-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.sheet-backdrop {
+  position: fixed; inset: 0; z-index: 70; background: rgba(20, 30, 28, .45);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.sheet {
+  width: 100%; max-width: 560px; background: var(--surface); border-radius: 22px 22px 0 0;
+  padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgba(0,0,0,.15);
+}
+@media (min-width: 600px) { .sheet-backdrop { align-items: center; } .sheet { border-radius: 22px; } }
+.sheet h2 { font-size: 20px; margin-bottom: 6px; }
+.install-how { display: grid; gap: 10px; margin: 14px 0; }
+.install-how > div { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: 14px; }
+.install-how ol { margin: 6px 0 0; padding-left: 20px; }
+.install-how li { margin: 3px 0; }
+
 /* ---------- Misc ---------- */
 .toast {
   position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%) translateY(20px);

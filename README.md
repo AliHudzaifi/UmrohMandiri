@@ -15,6 +15,7 @@ Planner web untuk umrah mandiri: checklist persiapan, barang bawaan, dan panduan
 - **Manasik**: langkah ihram → tahallul, bacaan (Arab, latin, arti), penghitung tawaf & sa'i, larangan ihram.
 - **Budget (v2)**: rencana & realisasi per pos, input Rupiah atau Riyal, kurs bisa diubah, konversi cepat IDR ⇄ SAR, total per orang.
 - **Perjalanan (v2)**: itinerary harian otomatis sesuai rute & lama perjalanan (bisa diedit + catatan), info transport & jarak, daftar ziarah Makkah/Madinah (Google Maps, ramah anak/lansia, tambah ke itinerary), dan kontak darurat.
+- **PWA offline (v3)**: bisa dipasang di HP (Android & iPhone) dan dibuka tanpa internet — doa, penghitung tawaf/sa'i, dan semua data tetap tersedia. Ada notifikasi saat versi baru terbit.
 - **Rekomendasi AliZulfa**: kontak pengurusan visa dan transport lokal (diatur di `REKOMENDASI` dalam `js/data.js`).
 - Data tersimpan di browser (`localStorage`), bisa **ekspor/impor JSON**.
 
@@ -45,6 +46,10 @@ Cukup buka `index.html` di browser. Tanpa build, tanpa install.
    ```
 3. Di repo: **Settings → Pages → Source: Deploy from a branch → `main` / `(root)`** → Save.
 4. Tunggu ±1 menit, web tersedia di `https://USERNAME.github.io/planner-umrah/`.
+
+## Memperbarui web (penting untuk PWA)
+
+Setiap kali mengubah file, **naikkan `VERSION` di `sw.js`** (misal `v3.0.0` → `v3.0.1`). Tambahkan file baru ke daftar `APP_FILES` di `sw.js` agar ikut tersedia offline. Pengguna akan melihat tombol "Muat ulang" untuk mengambil versi terbaru.
 
 ## Catatan
 

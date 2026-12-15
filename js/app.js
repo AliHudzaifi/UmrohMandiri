@@ -222,6 +222,15 @@
         </div>`;
       })()}
 
+      ${!isStandalone() && !state.installHidden ? `
+        <div class="card install-card">
+          <div class="ic">📲</div>
+          <div style="flex:1"><b>Pasang di HP & pakai offline</b>
+            <p>Sinyal di Makkah & Madinah sering penuh. Pasang planner ini agar doa, penghitung tawaf, dan data Anda tetap bisa dibuka tanpa internet.</p>
+            <div class="row-btns"><button class="btn sm" data-action="install">Pasang sekarang</button>
+            <button class="btn ghost sm" data-action="hideInstall">Nanti saja</button></div></div>
+        </div>` : ''}
+
       <div class="quick">
         <button data-gosub="itinerary">🗓️<span>Itinerary</span></button>
         <button data-gosub="transport">🚐<span>Transport</span></button>
@@ -730,6 +739,8 @@
     if (action) {
       e.preventDefault();
       $('#dropdown').hidden = true;
+      if (action === 'install') installApp();
+      if (action === 'hideInstall') { state.installHidden = true; save(); render(); }
       if (action === 'edit') openWizard();
       if (action === 'export') exportData();
       if (action === 'import') $('#importFile').click();
@@ -1016,6 +1027,60 @@
       toast('Planner tersimpan ✅');
     }
   });
+
+  /* =========================================================
+     v3 — PWA: pasang di HP, offline, update
+     ========================================================= */
+  let deferredPrompt = null;
+  function isStandalone() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  }
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null; state.installHidden = true; save(); render(); toast('Planner terpasang di HP ✅');
+  });
+  async function installApp() {
+    if (isStandalone()) { toast('Planner sudah terpasang ✅'); return; }
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice.catch(() => null);
+      deferredPrompt = null;
+      return;
+    }
+    $('#installSheet').hidden = false;
+  }
+  $('#installClose').addEventListener('click', () => { $('#installSheet').hidden = true; });
+  $('#installSheet').addEventListener('click', (e) => { if (e.target.id === 'installSheet') e.currentTarget.hidden = true; });
+
+  function updateOnline() { $('#offlineBar').hidden = navigator.onLine; }
+  window.addEventListener('online', updateOnline);
+  window.addEventListener('offline', updateOnline);
+  updateOnline();
+
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (reloading) return;
+      reloading = true;
+      location.reload();
+    });
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').then((reg) => {
+        const showUpdate = (worker) => {
+          $('#updateBar').hidden = false;
+          $('#updateBtn').onclick = () => worker.postMessage('skipWaiting');
+        };
+        if (reg.waiting && navigator.serviceWorker.controller) showUpdate(reg.waiting);
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdate(nw);
+          });
+        });
+      }).catch(() => {});
+    });
+  }
 
   /* ---------------- Start ---------------- */
   render();
