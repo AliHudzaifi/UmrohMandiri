@@ -261,7 +261,6 @@
 
       <h2 class="section-title">Tentang Kami</h2>
       <div class="card about">
-        <img src="assets/img/alizulfa-thumb.jpg" alt="AliZulfa di depan Ka'bah" loading="lazy">
         <div class="about-body">
           <b>AliZulfa</b>
           <p>Planner ini kami buat dari pengalaman umrah mandiri bersama anak-anak. Semoga membantu persiapan ibadah Anda dan keluarga.</p>
@@ -827,10 +826,6 @@
   function wzStep0() {
     const t = draft.trip;
     return `
-      <figure class="photo-banner">
-        <img src="assets/img/alizulfa.jpg" alt="AliZulfa saat umrah mandiri di depan Ka'bah">
-        <figcaption>Dibuat oleh <b>AliZulfa</b>, dari pengalaman umrah mandiri bersama anak-anak.</figcaption>
-      </figure>
       <h1>Assalamu'alaikum 👋</h1>
       <p class="lead">Isi data singkat perjalanan Anda. Planner akan menyusun checklist persiapan, barang bawaan, dan panduan yang sesuai dengan rombongan.</p>
       <label class="field"><span>Nama rombongan / keluarga <small class="muted">(opsional)</small></span>

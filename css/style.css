@@ -307,22 +307,9 @@ button.chip { cursor: pointer; }
 .rekom.compact a { padding: 3px 10px; font-size: 12px; }
 .rekom-label { font-size: 12px; font-weight: 700; color: var(--gold); }
 
-/* ---------- Foto AliZulfa ---------- */
-.photo-banner { position: relative; margin: 0 0 20px; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
-.photo-banner img { display: block; width: 100%; height: 260px; object-fit: cover; object-position: center 96%; }
-.photo-banner figcaption {
-  padding: 10px 14px; background: var(--primary); color: #fff; font-size: 13px;
-}
-.photo-banner figcaption b { color: #f3d58a; }
-@media (max-width: 480px) { .photo-banner img { height: 220px; object-position: center 100%; } }
-.about { display: grid; grid-template-columns: 140px 1fr; gap: 16px; align-items: center; padding: 12px; }
-.about img { width: 140px; height: 140px; object-fit: cover; object-position: center 80%; border-radius: 14px; }
+/* ---------- Tentang Kami ---------- */
 .about-body b { font-size: 16px; color: var(--primary); }
 .about-body p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
-@media (max-width: 480px) {
-  .about { grid-template-columns: 1fr; }
-  .about img { width: 100%; height: 200px; object-position: center 70%; }
-}
 
 /* =========================================================
    v2 — Budget & Perjalanan

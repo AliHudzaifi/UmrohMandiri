@@ -3,7 +3,7 @@
    Naikkan VERSION setiap kali ada perubahan file supaya
    pengguna mendapat versi terbaru.
    ========================================================= */
-const VERSION = 'v3.0.0';
+const VERSION = 'v3.0.1';
 const APP_CACHE = `umrah-app-${VERSION}`;
 const FONT_CACHE = 'umrah-fonts';
 
@@ -14,8 +14,6 @@ const APP_FILES = [
   './js/data.js',
   './js/app.js',
   './manifest.webmanifest',
-  './assets/img/alizulfa.jpg',
-  './assets/img/alizulfa-thumb.jpg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/icon-maskable-512.png',
